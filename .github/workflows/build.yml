@@ -57,7 +57,9 @@ jobs:
               result = subprocess.run(["bash","-euo","pipefail","-c", """
               chmod +x gradlew
               ./gradlew --no-daemon MixinApk-release
-              apk=app/dist/QQMax_3.0.1.apk
+              packages=(app/dist/QQMax_*.apk)
+              test "${#packages[@]}" -eq 1
+              apk="${packages[0]}"
               signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
               "$signer" verify --print-certs "$apk"
               "$(dirname "$signer")/zipalign" -c 4 "$apk"
@@ -66,7 +68,8 @@ jobs:
               """],stdout=log,stderr=subprocess.STDOUT)
           seal("log",pathlib.Path("../private.log").read_bytes())
           if result.returncode == 0:
-              seal("apk",pathlib.Path("app/dist/QQMax_3.0.1.apk").read_bytes())
+              package, = pathlib.Path("app/dist").glob("QQMax_*.apk")
+              seal("apk",package.read_bytes())
           raise SystemExit(result.returncode)
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
