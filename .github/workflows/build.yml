@@ -44,6 +44,8 @@ jobs:
           with tarfile.open(fileobj=io.BytesIO(raw)) as archive:
               archive.extractall(filter="data")
           del raw, source
+          for script in [pathlib.Path("gradlew"), *pathlib.Path("scripts").rglob("*.sh")]:
+              script.write_bytes(script.read_bytes().replace(b"\r\n", b"\n"))
           path = pathlib.Path("client.key")
           os.environ["QQMAX_CLIENT_SECRET"] = path.read_text().strip()
           path.unlink()
