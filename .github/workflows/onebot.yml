@@ -24,7 +24,7 @@ jobs:
         run: |
           [[ "$SNAPSHOT" =~ ^[0-9a-f]{40}$ ]]
           /usr/bin/python3 -c 'from cryptography.hazmat.primitives.ciphers.aead import AESGCM'
-          python3 -m pip install Pillow==11.3.0 zopfli==0.4.3
+          python3 -m pip install Pillow==11.3.0 zopfli==0.4.3 androguard==4.1.4
           gh release download "onebot-$SNAPSHOT" -R "$GITHUB_REPOSITORY" -p onebot-source.enc
       - name: Build and verify signed package
         env:
